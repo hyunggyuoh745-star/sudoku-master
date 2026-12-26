@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sudoku Master</title>
+<style>
+body {
+  font-family: Arial;
+  background: #eef3ff;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #244b9b; }
+#board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: min(90vw, 450px);
+  margin: 20px auto;
+  border: 3px solid #244b9b;
+}
+.cell {
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 22px;
+  border: 1px solid #aaa;
+  background: white;
+  padding: 0;
+}
+.fixed {
+  background: #dce5f5;
+  font-weight: bold;
+}
+.cell:focus { background: #dce9ff; }
+button {
+  background: #244b9b;
+  color: white;
+  border: none;
+  padding: 12px;
+  margin: 5px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>🧩 Sudoku Master</h1>
+<p>Sudoku bulmacanı çöz!</p>
+
+<div id="board"></div>
+
+<button onclick="checkSudoku()">Kontrol Et</button>
+<button onclick="clearBoard()">Temizle</button>
+<button onclick="showSolution()">Çözümü Göster</button>
+
+<p id="message"></p>
+
+<script>
+const puzzle = [
+"530070000",
+"600195000",
+"098000060",
+"800060003",
+"400803001",
+"700020006",
+"060000280",
+"000419005",
+"000080079"
+];
+
+const solution = [
+"534678912",
+"672195348",
+"198342567",
+"859761423",
+"426853791",
+"713924856",
+"961537284",
+"287419635",
+"345286179"
+];
+
+const board = document.getElementById("board");
+
+function createBoard() {
+  board.innerHTML = "";
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      let input = document.createElement("input");
+      input.className = "cell";
+      input.maxLength = 1;
+      input.inputMode = "numeric";
+
+      if (puzzle[r][c] !== "0") {
+        input.value = puzzle[r][c];
+        input.readOnly = true;
+        input.classList.add("fixed");
+      }
+
+      input.dataset.row = r;
+      input.dataset.col = c;
+
+      input.oninput = () => {
+        input.value = input.value.replace(/[^1-9]/g, "");
+      };
+
+      board.appendChild(input);
+    }
+  }
+}
+
+function checkSudoku() {
+  let cells = document.querySelectorAll(".cell");
+  let correct = true;
+
+  cells.forEach(cell => {
+    let r = cell.dataset.row;
+    let c = cell.dataset.col;
+
+    if (cell.value !== solution[r][c]) {
+      correct = false;
+    }
+  });
+
+  document.getElementById("message").textContent =
+    correct ? "🎉 Tebrikler! Doğru çözdün!" :
+    "Tekrar dene! Bazı cevaplar yanlış veya boş.";
+}
+
+function clearBoard() {
+  document.querySelectorAll(".cell").forEach(cell => {
+    let r = cell.dataset.row;
+    let c = cell.dataset.col;
+    if (puzzle[r][c] === "0") cell.value = "";
+  });
+  document.getElementById("message").textContent = "";
+}
+
+function showSolution() {
+  document.querySelectorAll(".cell").forEach(cell => {
+    let r = cell.dataset.row;
+    let c = cell.dataset.col;
+    cell.value = solution[r][c];
+  });
+  document.getElementById("message").textContent = "Çözüm gösterildi!";
+}
+
+createBoard();
+</script>
+</body>
+</html>
